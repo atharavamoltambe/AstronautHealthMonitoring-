@@ -64,4 +64,79 @@ Rules Engine    AI (Ollama)   (7 Tables + RLS)
                      │
                      ▼
       Actionable Crew Briefing & Checklists
+```
 
+---
+
+## 📁 Repository Structure
+
+```text
+├── backend/
+│   ├── alembic/              # Database migration history
+│   ├── app/
+│   │   ├── api/v1/           # Modular REST API endpoints
+│   │   ├── core/             # Security, JWT, settings & configuration
+│   │   ├── db/               # SQLAlchemy models & database session
+│   │   ├── schemas/          # Pydantic v2 validation schemas
+│   │   └── services/         # Business logic (rules engine, dosage & local AI)
+│   ├── requirements.txt      # Python dependencies
+│   └── alembic.ini           # Alembic configuration
+├── frontend/                 # Mission Control UI (React + Tailwind CSS)
+└── README.md
+```
+
+---
+
+## 🚀 Quickstart Guide
+
+### 1. Clone the Repository
+```bash
+git clone [https://github.com/atharavamoltambe/AstronautHealthMonitoring-.git](https://github.com/atharavamoltambe/AstronautHealthMonitoring-.git)
+cd AstronautHealthMonitoring-
+```
+
+### 2. Backend Setup
+```bash
+cd backend
+python -m venv venv
+.\venv\Scripts\activate   # Windows (macOS/Linux: source venv/bin/activate)
+pip install -r requirements.txt
+```
+
+### 3. Configure Environment Variables
+Copy `.env.example` to `.env` and add your Supabase PostgreSQL URL and JWT Secret:
+```bash
+cp .env.example .env
+```
+
+### 4. Run Database Migrations & Start FastAPI Server
+```bash
+alembic upgrade head
+python -m uvicorn app.main:app --reload
+```
+Interactive Swagger API docs will be available at: **`http://127.0.0.1:8000/docs`**
+
+### 5. Start the Local Edge AI Server (Ollama)
+Ensure [Ollama](https://ollama.com/) is installed and pull your preferred onboard model:
+```bash
+ollama run llama3.2:latest
+# or
+ollama run gemma2:2b
+```
+
+### 6. Frontend Setup
+```bash
+cd ../frontend
+npm install
+npm run dev
+```
+
+---
+
+## 📜 Standards & References
+
+- **NASA-STD-3001 Vol 1:** Space Flight Human-System Standard — Crew Health
+- **NASA-STD-3001 Vol 2:** Space Flight Human-System Standard — Human Factors, Habitability, and Environmental Health
+- **NASA Human Research Program (HRP):** Evidence Books for Spaceflight Human Risks
+
+---
