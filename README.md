@@ -1,91 +1,67 @@
-# NovaGuard: Autonomous Spaceflight Clinical Decision Support System 🚀
+<div align="center">
 
-NovaGuard (developed for the NASA Space Apps Challenge) is an edge-native, AI-assisted health monitoring and clinical decision support system designed for astronauts during long-duration exploration missions (e.g., Artemis Lunar Base, Mars transit).
+# 🚀 NovaGuard
+### *Autonomous Spaceflight Clinical Decision Support System (CDSS)*
 
----
+**An edge-native, AI-assisted astronaut health monitoring and medical support platform built for the NASA Space Apps Challenge—designed for long-duration Artemis Lunar Base and Mars transit missions.**
 
-## 🌟 Key Features
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
+![Ollama](https://img.shields.io/badge/Ollama_Edge_AI-000000?style=for-the-badge&logo=ollama&logoColor=white)
 
-1. **Deterministic Aerospace Clinical Engine**:
-   - Implements **NASA-STD-3001** (Space Flight Human-System Standard, Vol 1 & 2) baseline thresholds for microgravity vitals:
-     - Resting Heart Rate (50–100 bpm)
-     - Peripheral Oxygen Saturation SpO2 (≥95%)
-     - Core Body Temperature (36.1–37.2 °C)
-     - Sleep Duration & Hydration Tracking
-     - Space Adaptation Syndrome / Motion Sickness protocols.
-
-2. **Local Edge AI Medical Briefings**:
-   - Queries an offline, onboard edge LLM (**Google Gemma / Meta Llama** via Ollama) running locally at `localhost:11434`.
-   - Synthesizes complex physiological telemetry into calm, prioritized operational briefings and countermeasures.
-   - Built with **Graceful Spaceflight Degradation**: Automatically falls back to deterministic rule cards if the AI engine is unreachable or offline.
-
-3. **Enterprise Defense-in-Depth Security**:
-   - Cryptographic JWT authentication ensuring astronaut identity verification (`sub` claim extraction).
-   - Database **Row Level Security (RLS)** active across all 7 PostgreSQL tables in Supabase.
-   - Strict Pydantic v2 telemetry validation preventing schema violations.
+</div>
 
 ---
 
-## 📁 Repository Structure
+## 🌌 Project Overview
+
+**NovaGuard** is an autonomous, offline-first **Clinical Decision Support System (CDSS)** built for the **NASA Space Apps Challenge** to protect astronaut health during long-duration deep-space missions (such as Artemis Lunar Base operations and Mars transit), where communication delays and blackouts prevent real-time consultation with Earth-based flight surgeons.
+
+Designed around **NASA-STD-3001** human-system standards, NovaGuard acts as an onboard medical co-pilot that brings together continuous physiological monitoring, environmental hazard tracking, and rapid emergency response in a single Mission Control interface:
+
+- **Monitor & Detect:** Tracks core microgravity vitals (heart rate, SpO2, core temperature, sleep, hydration) alongside **solar radiation exposure risk**, flagging anomalies against deterministic NASA thresholds.
+- **Assess & Guide:** When an astronaut logs symptoms, the system generates structured **symptom-driven checklists** and queries an **offline local Edge AI (Llama 3.2 / Gemma 2 via Ollama)** to synthesize telemetry into calm, prioritized medical briefings—automatically falling back to deterministic rule cards if the AI engine is unavailable.
+- **Respond & Treat:** In urgent scenarios, crew members can immediately pull up **microgravity emergency clinical playbooks** and use the built-in **Dosage Engine & Med-Kit Locator** to calculate appropriate dosing and find the exact onboard compartment where each medication is stored.
+
+Under the hood, it runs on a **React + Tailwind CSS** Mission Control frontend backed by a **Python/FastAPI** rules and AI service layer and a **Supabase PostgreSQL** database protected with JWT authentication and Row Level Security (RLS).
+
+---
+
+## ✨ Key Capabilities
+
+| Module | Functionality |
+| :--- | :--- |
+| **🩺 Deterministic Aerospace Clinical Engine** | Enforces **NASA-STD-3001 (Vol 1 & 2)** microgravity thresholds: Resting Heart Rate (`50–100 bpm`), SpO2 (`≥ 95%`), Core Body Temp (`36.1–37.2 °C`), Sleep Duration, Hydration, and Space Adaptation Syndrome (SAS) protocols. |
+| **📋 Symptom-Driven Checklists** | Tracks astronaut health status and dynamically generates structured, step-by-step clinical checklists tailored to reported symptoms. |
+| **☢️ Solar Radiation Risk Monitoring** | Tracks solar radiation exposure risk levels to support timely crew shielding and operational countermeasures. |
+| **🚨 Emergency Clinical Playbooks** | Provides rapid-access microgravity emergency protocols for high-stress medical scenarios. |
+| **💊 Dosage Engine & Med-Kit Locator** | Calculates medication dosing guidance and maps exact onboard storage locations so crew members immediately know which tablet is kept where. |
+| **🤖 Local Edge AI Medical Briefings** | Runs an offline LLM (**Meta Llama 3.2 / Google Gemma 2** via Ollama at `localhost:11434`) to synthesize telemetry into calm, prioritized briefings. Features **Graceful Spaceflight Degradation**—automatically falling back to deterministic rule cards if the AI engine is offline. |
+| **🔐 Defense-in-Depth Security** | Cryptographic **JWT** authentication (`sub` claim extraction), **PostgreSQL Row Level Security (RLS)** across all 7 Supabase tables, and strict **Pydantic v2** telemetry validation. |
+
+---
+
+## 🔍 System Architecture
 
 ```text
-├── backend/
-│   ├── alembic/              # Database migration history
-│   ├── app/
-│   │   ├── api/v1/           # Modular REST API endpoints
-│   │   ├── core/             # Security, JWT, settings & configuration
-│   │   ├── db/               # SQLAlchemy models & database session
-│   │   ├── schemas/          # Pydantic validation schemas
-│   │   └── services/         # Business logic (rules engine & local AI engine)
-│   ├── requirements.txt      # Python dependencies
-│   └── alembic.ini           # Alembic configuration
-├── frontend/                 # Mission Control UI (React + Tailwind CSS)
-└── README.md
-```
-
----
-
-## 🚀 Quickstart Guide
-
-### 1. Backend Setup
-
-```bash
-cd backend
-python -m venv venv
-.\venv\Scripts\activate   # On Windows
-pip install -r requirements.txt
-```
-
-### 2. Configure Environment
-
-Copy `.env.example` to `.env` and provide your Supabase PostgreSQL URL and JWT Secret:
-
-```bash
-cp .env.example .env
-```
-
-### 3. Run Migrations & Start Server
-
-```bash
-alembic upgrade head
-python -m uvicorn app.main:app --reload
-```
-
-Open interactive Swagger documentation at: **`http://127.0.0.1:8000/docs`**
-
-### 4. Edge AI Server (Ollama)
-
-Ensure Ollama is installed and running:
-```bash
-ollama run llama3.2:latest
-# or
-ollama run gemma2:2b
-```
-
----
-
-## 📜 Standards & References
-- **NASA-STD-3001 Vol 1**: Crew Health
-- **NASA-STD-3001 Vol 2**: Human Factors, Habitability, and Environmental Health
-- **NASA Human Research Program (HRP)**: Evidence Books for Spaceflight Human Risks
+Mission Control UI (React + Tailwind CSS)
+                   │
+                   ▼  (JWT Authenticated REST API)
+         FastAPI Backend (Python)
+                   │
+      ┌────────────┼────────────┐
+      ▼            ▼            ▼
+Deterministic   Local Edge    Supabase PostgreSQL
+Rules Engine    AI (Ollama)   (7 Tables + RLS)
+(NASA-STD-3001, (Llama 3.2 /  (Vitals, Logs,
+ Playbooks,      Gemma 2)      Med-Kit Inventory)
+ Dosage Engine)      │
+      │              ▼
+      └─────▶ Graceful Fallback ◀── (If Edge AI is offline)
+                     │
+                     ▼
+      Actionable Crew Briefing & Checklists
 
