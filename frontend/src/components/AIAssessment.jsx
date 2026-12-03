@@ -1,18 +1,4 @@
 import React, { useState } from 'react';
-import { 
-  Cpu, 
-  Sparkles, 
-  ShieldAlert, 
-  CheckCircle, 
-  AlertCircle, 
-  RefreshCw, 
-  Clock, 
-  Activity, 
-  FileText, 
-  Layers,
-  ChevronRight,
-  Info
-} from 'lucide-react';
 import { evaluateFlightDay, DEFAULT_MISSION_DAY_ID } from '../services/api';
 
 const NOMINAL_ASSESSMENT = {
@@ -22,15 +8,15 @@ const NOMINAL_ASSESSMENT = {
   created_at: new Date().toISOString(),
   details: {
     flags: [],
-    ai_summary: 
-      "Astronaut Operational Briefing (NASA-STD-3001 Vol 1 §4 Clinical Evaluation):\n\n" +
-      "All real-time physiological indicators (resting heart rate, SpO2, core temperature, sleep rest architecture) " +
-      "are within nominal deep-space bounds. Neuro-vestibular adaptation is proceeding nominally with no acute " +
-      "decompensation or cephalic fluid shift pathology detected.\n\n" +
-      "Recommended Flight Protocol:\n" +
-      "1. Maintain scheduled 90-minute ARED/T2 musculoskeletal countermeasure exercise.\n" +
-      "2. Continue targeted hydration volume (minimum 2,250 mL/day oral fluid intake).\n" +
-      "3. Proceed with nominal extravehicular and cabin flight activities.",
+    ai_summary:
+      'Astronaut Operational Briefing (NASA-STD-3001 Vol 1 §4 Clinical Evaluation):\n\n' +
+      'All real-time physiological indicators (resting heart rate, SpO2, core temperature, sleep rest architecture) ' +
+      'are within nominal deep-space bounds. Neuro-vestibular adaptation is proceeding nominally with no acute ' +
+      'decompensation or cephalic fluid shift pathology detected.\n\n' +
+      'Recommended Flight Protocol:\n' +
+      '1. Maintain scheduled 90-minute ARED/T2 musculoskeletal countermeasure exercise.\n' +
+      '2. Continue targeted hydration volume (minimum 2,250 mL/day oral fluid intake).\n' +
+      '3. Proceed with nominal extravehicular and cabin flight activities.',
     ai_model: 'llama3.2:latest',
     ai_provider: 'Local Edge LLM',
     countermeasures: [
@@ -47,7 +33,6 @@ export default function AIAssessment({ missionDayId, assessments, onRefresh }) {
   const [activeAssessment, setActiveAssessment] = useState(assessments?.[0] || NOMINAL_ASSESSMENT);
   const [error, setError] = useState(null);
 
-  // Sync active assessment if assessments list changes
   React.useEffect(() => {
     if (assessments && assessments.length > 0) {
       setActiveAssessment(assessments[0]);
@@ -77,286 +62,248 @@ export default function AIAssessment({ missionDayId, assessments, onRefresh }) {
   const aiModel = details.ai_model || 'llama3.2:latest';
   const aiProvider = details.ai_provider || 'local_edge_llm';
   const result = activeAssessment?.result || 'no_flag';
-
   const isNominal = result === 'no_flag';
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-300">
-      
-      {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-cyan-500/20 pb-5">
+    <div className="bg-zinc-950">
+      {/* Sub-header Bar */}
+      <div className="px-4 py-3 border-b border-zinc-800 bg-zinc-900/70 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="flex items-center space-x-2">
-            <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse"></span>
-            <span className="text-xs font-semibold tracking-widest text-cyan-400 uppercase">
-              Autonomous Clinical Decision Support
-            </span>
-          </div>
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white mt-1">
+          <h1 className="text-sm font-semibold text-zinc-100 uppercase tracking-wider font-mono">
             Spaceflight AI Medical Assessment
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-zinc-500 mt-0.5">
             Offline Edge LLM synthesis under NASA-STD-3001 spaceflight clinical guidelines
           </p>
         </div>
 
-        {/* Action Button */}
         <button
+          type="button"
           onClick={handleRunEvaluation}
           disabled={evaluating}
-          className="self-start md:self-auto px-5 py-2.5 bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-medium text-xs rounded-xl shadow-lg shadow-cyan-500/25 flex items-center space-x-2 transition-all hover:scale-105 disabled:opacity-50 cursor-pointer"
+          className="px-3 py-1.5 rounded-[2px] border border-zinc-700 bg-zinc-950 hover:border-zinc-500 text-xs font-mono text-zinc-100 uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
         >
-          {evaluating ? (
-            <>
-              <RefreshCw className="w-4 h-4 animate-spin text-cyan-200" />
-              <span>Analyzing Flight Telemetry...</span>
-            </>
-          ) : (
-            <>
-              <Sparkles className="w-4 h-4 text-cyan-300" />
-              <span>Run Live Flight Day Assessment</span>
-            </>
-          )}
+          {evaluating ? 'ANALYZING TELEMETRY...' : 'RUN LIVE FLIGHT DAY ASSESSMENT'}
         </button>
       </div>
 
       {error && (
-        <div className="p-4 bg-red-950/60 border border-red-500/50 rounded-2xl text-red-300 text-xs flex items-center space-x-3">
-          <AlertCircle className="w-5 h-5 shrink-0 text-red-400" />
-          <span>{typeof error === 'string' ? error : JSON.stringify(error)}</span>
+        <div className="px-4 py-2.5 border-b border-red-500/40 bg-red-950/20 text-red-400 text-xs font-mono">
+          ERROR: {typeof error === 'string' ? error : JSON.stringify(error)}
         </div>
       )}
 
-      {/* Main Grid: AI Briefing Card + Clinical Flags */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        
-        {/* Left Column: Holographic AI Flight Surgeon Briefing Card */}
-        <div className="lg:col-span-8 hud-card-active rounded-2xl p-6 relative overflow-hidden border border-cyan-500/30 flex flex-col justify-between">
-          
-          <div>
-            {/* Top metadata pill */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cyan-500/15 pb-4">
-              <div className="flex items-center space-x-2">
-                <div className="p-2 rounded-lg bg-cyan-950/60 border border-cyan-500/40 text-cyan-400">
-                  <Cpu className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-white tracking-wide">
-                    Edge AI Flight Surgeon Briefing
-                  </h3>
-                  <div className="flex items-center space-x-2 text-[10px] text-slate-400 font-mono">
-                    <span>Model: <strong className="text-cyan-300">{aiModel}</strong></span>
-                    <span>•</span>
-                    <span>Engine: <strong className="text-cyan-300">{aiProvider}</strong></span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Status Badge */}
-              <div className="flex items-center space-x-2">
-                <span className={`text-xs font-bold px-3 py-1 rounded-full border ${
-                  isNominal
-                    ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30'
-                    : 'text-amber-400 bg-amber-500/10 border-amber-500/30'
-                }`}>
-                  {isNominal ? 'NOMINAL: NO FLAGS' : 'REVIEW RECOMMENDED'}
-                </span>
-              </div>
+      {/* Main 12-Col Hairline Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 border-b border-zinc-800 divide-y lg:divide-y-0 lg:divide-x divide-zinc-800">
+        {/* Left: Flight Surgeon Briefing + Prescribed Countermeasures (8 cols) */}
+        <div className="lg:col-span-8 divide-y divide-zinc-800">
+          <div className="px-4 py-2 bg-zinc-900/50 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+            <div className="flex items-center space-x-3 text-zinc-400">
+              <span className="text-zinc-100 font-semibold uppercase tracking-wider">
+                EDGE AI FLIGHT SURGEON BRIEFING
+              </span>
+              <span className="text-zinc-700">|</span>
+              <span>MODEL: {aiModel}</span>
+              <span className="text-zinc-700">|</span>
+              <span>ENGINE: {aiProvider}</span>
             </div>
 
-            {/* AI Generated Briefing Content */}
-            <div className="mt-5 space-y-4">
-              {aiSummary ? (
-                <div className="p-4 rounded-xl bg-slate-950/70 border border-cyan-500/20 text-slate-200 text-xs sm:text-sm leading-relaxed whitespace-pre-line font-sans">
-                  {aiSummary}
-                </div>
-              ) : (
-                <div className="p-6 rounded-xl bg-slate-950/50 border border-slate-800 text-center">
-                  <p className="text-xs text-slate-400">
-                    No briefing synthesized yet for this flight day. Click <strong className="text-cyan-300">"Run Live Flight Day Assessment"</strong> above to dispatch telemetry to your local LLM.
-                  </p>
-                </div>
-              )}
-            </div>
+            {isNominal ? (
+              <span className="flex items-center space-x-1.5 text-zinc-400 uppercase tracking-wider">
+                <span className="w-1.5 h-1.5 bg-emerald-500/70 inline-block"></span>
+                <span>NOMINAL // NO FLAGS</span>
+              </span>
+            ) : (
+              <span className="text-amber-500 font-semibold uppercase tracking-wider">
+                REVIEW RECOMMENDED
+              </span>
+            )}
+          </div>
 
-            {/* Prescribed Operational Countermeasures */}
-            {countermeasures.length > 0 && (
-              <div className="mt-6">
-                <h4 className="text-xs font-mono uppercase tracking-wider text-cyan-400 flex items-center space-x-2 mb-3">
-                  <ShieldAlert className="w-4 h-4 text-cyan-400" />
-                  <span>Prescribed Spaceflight Countermeasures</span>
-                </h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {countermeasures.map((cm, idx) => (
-                    <div 
-                      key={idx}
-                      className="p-3 rounded-xl bg-blue-950/30 border border-blue-500/20 text-xs text-slate-200 flex items-start space-x-2.5"
-                    >
-                      <CheckCircle className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
-                      <span>{cm}</span>
-                    </div>
-                  ))}
-                </div>
+          <div className="p-4">
+            {aiSummary ? (
+              <div className="text-xs sm:text-sm text-zinc-200 leading-relaxed whitespace-pre-line font-sans">
+                {aiSummary}
+              </div>
+            ) : (
+              <div className="text-xs font-mono text-zinc-500">
+                NO BRIEFING SYNTHESIZED FOR THIS FLIGHT DAY. EXECUTE LIVE ASSESSMENT ABOVE.
               </div>
             )}
           </div>
 
-          {/* Footer Aerospace Disclaimer */}
-          <div className="mt-6 pt-4 border-t border-cyan-500/15 flex items-center justify-between text-[11px] text-slate-400">
-            <span className="flex items-center space-x-1.5">
-              <Info className="w-3.5 h-3.5 text-cyan-400" />
-              <span>NASA-STD-3001 Vol 1 §4 Crew Health CDSS</span>
-            </span>
-            <span className="font-mono text-cyan-400/80">
-              {details.evaluation_timestamp || 'Active Flight Telemetry'}
+          {countermeasures.length > 0 && (
+            <div>
+              <div className="px-4 py-2 bg-zinc-900/50 border-b border-zinc-800 text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+                Prescribed Spaceflight Countermeasures
+              </div>
+              <div className="divide-y divide-zinc-800/80">
+                {countermeasures.map((cm, idx) => (
+                  <div key={idx} className="px-4 py-2.5 flex items-start space-x-3 text-xs text-zinc-300">
+                    <span className="font-mono text-zinc-500 tabular-nums shrink-0">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span>{cm}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="px-4 py-2 flex items-center justify-between text-[11px] font-mono text-zinc-500">
+            <span>NASA-STD-3001 VOL 1 §4 CREW HEALTH CDSS</span>
+            <span className="tabular-nums">
+              {details.evaluation_timestamp || 'ACTIVE FLIGHT TELEMETRY'}
             </span>
           </div>
         </div>
 
-        {/* Right Column: Clinical Flags & Telemetry Counts */}
-        <div className="lg:col-span-4 space-y-6">
-          
-          {/* Detected Clinical Flags */}
-          <div className="hud-card rounded-2xl p-6 border border-cyan-500/20">
-            <h4 className="text-sm font-bold text-white flex items-center justify-between">
-              <span className="flex items-center space-x-2">
-                <ShieldAlert className="w-4 h-4 text-amber-400" />
-                <span>Identified Clinical Flags</span>
+        {/* Right: Clinical Flags + Telemetry Counts (4 cols) */}
+        <div className="lg:col-span-4 divide-y divide-zinc-800">
+          {/* Clinical Flags */}
+          <div>
+            <div className="px-4 py-2 bg-zinc-900/50 border-b border-zinc-800 flex items-center justify-between text-[11px] font-mono">
+              <span className="text-zinc-100 uppercase tracking-wider font-semibold">
+                Identified Clinical Flags
               </span>
-              <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300">
-                {flags.length} Flag(s)
-              </span>
-            </h4>
+              <span className="text-zinc-400 tabular-nums">{flags.length} FLAG(S)</span>
+            </div>
 
-            <div className="mt-4 space-y-3">
+            <div className="divide-y divide-zinc-800/80">
               {flags.length > 0 ? (
                 flags.map((flag, idx) => (
-                  <div
-                    key={idx}
-                    className="p-3 rounded-xl bg-amber-950/20 border border-amber-500/30 text-xs text-amber-200 space-y-1"
-                  >
-                    <div className="font-semibold text-amber-300">
-                      {flag.symptom || 'Physiological Flag'}
+                  <div key={idx} className="p-3 bg-amber-950/15 border-l-2 border-amber-500 space-y-1">
+                    <div className="text-xs font-mono font-semibold text-amber-500">
+                      {flag.symptom || 'PHYSIOLOGICAL FLAG'}
                     </div>
-                    <p className="text-slate-300 text-[11px]">
+                    <p className="text-xs text-zinc-300">
                       {flag.finding || JSON.stringify(flag)}
                     </p>
                     {flag.severity && (
-                      <span className="inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">
-                        Severity: {flag.severity}/5
-                      </span>
+                      <div className="text-[10px] font-mono text-amber-400 tabular-nums">
+                        SEVERITY: {flag.severity}/5
+                      </div>
                     )}
                   </div>
                 ))
               ) : (
-                <div className="p-4 rounded-xl bg-emerald-950/20 border border-emerald-500/30 text-emerald-300 text-xs flex items-center space-x-2">
-                  <CheckCircle className="w-4 h-4 shrink-0 text-emerald-400" />
-                  <span>All vitals within NASA-STD-3001 nominal thresholds.</span>
+                <div className="p-4 text-xs font-mono text-zinc-400">
+                  ALL VITALS WITHIN NASA-STD-3001 NOMINAL THRESHOLDS.
                 </div>
               )}
             </div>
           </div>
 
-          {/* Telemetry Processed Summary */}
-          <div className="hud-card rounded-2xl p-6 border border-cyan-500/20">
-            <h4 className="text-sm font-bold text-white flex items-center space-x-2 mb-4">
-              <Layers className="w-4 h-4 text-cyan-400" />
-              <span>Flight Day Telemetry Ingested</span>
-            </h4>
-
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                <span className="text-slate-400 text-[10px] uppercase">Vitals Logged</span>
-                <p className="text-xl font-bold font-mono text-cyan-300 mt-1">
+          {/* Flight Day Telemetry Ingested */}
+          <div>
+            <div className="px-4 py-2 bg-zinc-900/50 border-b border-zinc-800 text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+              Flight Day Telemetry Ingested
+            </div>
+            <div className="grid grid-cols-2 divide-x divide-y divide-zinc-800">
+              <div className="p-3">
+                <span className="text-[10px] font-mono uppercase text-zinc-500 block">
+                  VITALS LOGGED
+                </span>
+                <span className="text-xl font-semibold font-mono text-zinc-100 tabular-nums mt-1 block">
                   {details.telemetry_evaluated?.vitals_count ?? 0}
-                </p>
+                </span>
               </div>
-              <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                <span className="text-slate-400 text-[10px] uppercase">Symptoms Reported</span>
-                <p className="text-xl font-bold font-mono text-amber-300 mt-1">
+              <div className="p-3">
+                <span className="text-[10px] font-mono uppercase text-zinc-500 block">
+                  SYMPTOMS
+                </span>
+                <span
+                  className={`text-xl font-semibold font-mono tabular-nums mt-1 block ${
+                    (details.telemetry_evaluated?.symptoms_count ?? 0) > 0
+                      ? 'text-amber-500'
+                      : 'text-zinc-100'
+                  }`}
+                >
                   {details.telemetry_evaluated?.symptoms_count ?? 0}
-                </p>
+                </span>
               </div>
-              <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                <span className="text-slate-400 text-[10px] uppercase">Checklists Done</span>
-                <p className="text-xl font-bold font-mono text-emerald-300 mt-1">
-                  {details.telemetry_evaluated?.checklists_completed ?? 0} / {details.telemetry_evaluated?.checklists_total ?? 0}
-                </p>
+              <div className="p-3">
+                <span className="text-[10px] font-mono uppercase text-zinc-500 block">
+                  CHECKLISTS
+                </span>
+                <span className="text-xl font-semibold font-mono text-zinc-100 tabular-nums mt-1 block">
+                  {details.telemetry_evaluated?.checklists_completed ?? 0}/
+                  {details.telemetry_evaluated?.checklists_total ?? 0}
+                </span>
               </div>
-              <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                <span className="text-slate-400 text-[10px] uppercase">Standard</span>
-                <p className="text-[11px] font-semibold text-slate-300 mt-1">
+              <div className="p-3">
+                <span className="text-[10px] font-mono uppercase text-zinc-500 block">
+                  STANDARD
+                </span>
+                <span className="text-xs font-mono text-zinc-300 mt-2 block">
                   NASA-STD-3001
-                </p>
+                </span>
               </div>
             </div>
           </div>
-
         </div>
       </div>
 
-      {/* Historical Assessments Log Table */}
+      {/* Historical Clinical Evaluations Table */}
       {assessments && assessments.length > 0 && (
-        <div className="hud-card rounded-2xl p-6 border border-cyan-500/20">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="text-lg font-bold text-white flex items-center space-x-2">
-                <Clock className="w-5 h-5 text-cyan-400" />
-                <span>Historical Clinical Evaluations</span>
-              </h3>
-              <p className="text-xs text-slate-400">
-                Audit trail of AI clinical syntheses recorded in Supabase PostgreSQL
-              </p>
-            </div>
+        <div>
+          <div className="px-4 py-2.5 bg-zinc-900/70 border-b border-zinc-800 flex items-center justify-between text-[11px] font-mono">
+            <span className="text-zinc-100 uppercase tracking-wider font-semibold">
+              Historical Clinical Evaluations
+            </span>
+            <span className="text-zinc-500">AUDIT TRAIL // POSTGRESQL</span>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-slate-300">
-              <thead className="text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-zinc-900/40 text-[10px] font-mono uppercase tracking-wider text-zinc-500 border-b border-zinc-800">
                 <tr>
-                  <th className="py-3 px-4">Evaluation ID</th>
-                  <th className="py-3 px-4">Result</th>
-                  <th className="py-3 px-4">AI Model</th>
-                  <th className="py-3 px-4">Flags</th>
-                  <th className="py-3 px-4">Timestamp</th>
-                  <th className="py-3 px-4 text-right">Action</th>
+                  <th className="py-2.5 px-4">Evaluation ID</th>
+                  <th className="py-2.5 px-4">Result</th>
+                  <th className="py-2.5 px-4">AI Model</th>
+                  <th className="py-2.5 px-4">Flags</th>
+                  <th className="py-2.5 px-4">Timestamp</th>
+                  <th className="py-2.5 px-4 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 font-mono">
+              <tbody className="divide-y divide-zinc-800 font-mono">
                 {assessments.map((a) => (
-                  <tr 
+                  <tr
                     key={a.id}
-                    className={`hover:bg-cyan-950/20 transition-colors ${
-                      activeAssessment?.id === a.id ? 'bg-cyan-500/10' : ''
+                    className={`transition-colors ${
+                      activeAssessment?.id === a.id
+                        ? 'bg-zinc-900/70'
+                        : 'hover:bg-zinc-900/40'
                     }`}
                   >
-                    <td className="py-3 px-4 text-cyan-300 truncate max-w-[120px]">
+                    <td className="py-2.5 px-4 text-zinc-300 truncate max-w-[140px] tabular-nums">
                       {a.id}
                     </td>
-                    <td className="py-3 px-4">
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                        a.result === 'no_flag'
-                          ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30'
-                          : 'text-amber-400 bg-amber-500/10 border-amber-500/30'
-                      }`}>
+                    <td className="py-2.5 px-4">
+                      <span
+                        className={`text-[10px] uppercase tracking-wider ${
+                          a.result === 'no_flag' ? 'text-zinc-400' : 'text-amber-500 font-semibold'
+                        }`}
+                      >
                         {a.result}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-slate-300">
-                      {a.details?.ai_model || 'local_llm'}
+                    <td className="py-2.5 px-4 text-zinc-400">
+                      {a.details?.ai_model || 'offline_rule_fallback'}
                     </td>
-                    <td className="py-3 px-4 text-slate-400">
-                      {a.details?.flags?.length || 0}
+                    <td className="py-2.5 px-4 text-zinc-300 tabular-nums">
+                      {a.details?.flags?.length ?? 0}
                     </td>
-                    <td className="py-3 px-4 text-slate-400">
-                      {new Date(a.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    <td className="py-2.5 px-4 text-zinc-500 tabular-nums">
+                      {a.created_at ? new Date(a.created_at).toLocaleString() : '—'}
                     </td>
-                    <td className="py-3 px-4 text-right">
+                    <td className="py-2.5 px-4 text-right">
                       <button
+                        type="button"
                         onClick={() => setActiveAssessment(a)}
-                        className="text-cyan-400 hover:text-white underline text-[11px] cursor-pointer"
+                        className="px-2 py-0.5 rounded-[2px] border border-zinc-800 bg-zinc-950 hover:border-zinc-600 text-[10px] text-zinc-300 uppercase cursor-pointer"
                       >
-                        Inspect
+                        VIEW
                       </button>
                     </td>
                   </tr>
@@ -366,8 +313,6 @@ export default function AIAssessment({ missionDayId, assessments, onRefresh }) {
           </div>
         </div>
       )}
-
     </div>
   );
 }
-

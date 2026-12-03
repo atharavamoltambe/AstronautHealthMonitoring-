@@ -1,26 +1,28 @@
 import React, { useState, useEffect } from 'react';
 import Sidebar from './components/Sidebar';
+import TopMissionBar from './components/TopMissionBar';
+import BottomStatusBar from './components/BottomStatusBar';
 import Dashboard from './components/Dashboard';
 import HumanBodyVitals from './components/HumanBodyVitals';
 import AIAssessment from './components/AIAssessment';
 import EmergencyPlaybooks from './components/EmergencyPlaybooks';
 import Login from './components/Login';
-import { 
-  ensureAuthToken, 
-  fetchMissions, 
-  fetchMissionDays, 
-  fetchVitalsSummary, 
-  fetchHealthRecords, 
-  fetchChecklists, 
+import {
+  ensureAuthToken,
+  fetchMissions,
+  fetchMissionDays,
+  fetchVitalsSummary,
+  fetchHealthRecords,
+  fetchChecklists,
   updateChecklist,
   fetchAssessments,
   createMission,
   createMissionDay,
   logoutAstronaut,
   getStoredAstronaut,
-  DEFAULT_MISSION_DAY_ID
+  DEFAULT_MISSION_DAY_ID,
 } from './services/api';
-import { Menu, X, Satellite, Radio } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 
 const NOMINAL_MISSION = {
   id: 'd9b04886-0746-4cb4-9b2f-917ec7b1bf71',
@@ -86,18 +88,25 @@ export default function App() {
   const [checklists, setChecklists] = useState(NOMINAL_CHECKLISTS);
   const [assessments, setAssessments] = useState([]);
 
+  // Synchronized SPE Radiation State between TopMissionBar & RadiationDosimeter
+  const [stormActive, setStormActive] = useState(false);
+  const [lastSpeResult, setLastSpeResult] = useState(null);
+  const [radiationRefreshKey, setRadiationRefreshKey] = useState(0);
+
   // Check existing session on mount
   useEffect(() => {
     const token = localStorage.getItem('novaguard_token');
     const storedUser = getStoredAstronaut();
     if (token) {
       setIsAuthenticated(true);
-      setCurrentUser(storedUser || {
-        name: 'Cmdr. Alex Carter',
-        callSign: 'ORION-LEAD',
-        role: 'Commander',
-        missionName: 'Artemis III - Lunar Base',
-      });
+      setCurrentUser(
+        storedUser || {
+          name: 'Dr. Elena Rostova',
+          callSign: 'SURG',
+          role: 'Flight Surgeon',
+          missionName: 'Artemis III - Lunar Base',
+        }
+      );
       loadData(false);
     } else {
       setLoading(false);
@@ -110,14 +119,12 @@ export default function App() {
     try {
       await ensureAuthToken();
 
-      // Fetch missions
       let mList = await fetchMissions();
       let currentMission = mList[0] || null;
 
-      // If this astronaut has no missions yet, automatically provision one
       if (!currentMission) {
         const storedUser = getStoredAstronaut();
-        const missionName = storedUser?.missionName || 'Artemis Exploration Mission';
+        const missionName = storedUser?.missionName || 'Artemis III - Lunar Base';
         currentMission = await createMission({
           name: missionName,
           description: `Spaceflight health monitoring for ${storedUser?.name || 'Astronaut'}`,
@@ -129,11 +136,9 @@ export default function App() {
       setMissions(mList);
       setActiveMission(currentMission);
 
-      // Fetch flight days for current mission
       let days = await fetchMissionDays(currentMission.id);
       let currentDay = days[0] || null;
 
-      // If flight days are empty, automatically provision Flight Day 1
       if (!currentDay) {
         currentDay = await createMissionDay(currentMission.id, {
           mission_id: currentMission.id,
@@ -149,7 +154,6 @@ export default function App() {
       const dayId = currentDay ? currentDay.id : null;
 
       if (dayId) {
-        // Fetch flight day specific records in parallel
         const [summaryData, recordsData, checklistData, assessmentData] = await Promise.all([
           fetchVitalsSummary(dayId).catch(() => null),
           fetchHealthRecords(dayId).catch(() => []),
@@ -159,7 +163,9 @@ export default function App() {
 
         setVitalsSummary(summaryData);
         setHealthRecords(recordsData);
-        setChecklists(checklistData);
+        if (checklistData && checklistData.length > 0) {
+          setChecklists(checklistData);
+        }
         setAssessments(assessmentData);
       }
     } catch (err) {
@@ -169,7 +175,6 @@ export default function App() {
     }
   };
 
-  // Immediate optimistic update when astronaut submits telemetry via interactive scanner
   const handleRecordCreated = async (newRecord) => {
     if (newRecord) {
       setHealthRecords((prev) => [newRecord, ...prev.filter((r) => r.id !== newRecord.id)]);
@@ -197,54 +202,58 @@ export default function App() {
     setHealthRecords([]);
     setChecklists(NOMINAL_CHECKLISTS);
     setAssessments([]);
+    setStormActive(false);
+    setLastSpeResult(null);
   };
 
   const handleToggleChecklist = async (id, isCompleted) => {
-    // 1. Optimistic UI update: immediately toggle in React state for instant visual response
     setChecklists((prev) =>
       prev.map((c) => (c.id === id ? { ...c, is_completed: isCompleted } : c))
     );
 
-    // 2. Persist completion status to Supabase PostgreSQL in background
     try {
       await updateChecklist(id, isCompleted);
     } catch (err) {
-      console.error('Failed to update checklist item:', err);
-      // Rollback on failure
+      console.error('Failed to sync checklist update:', err);
       setChecklists((prev) =>
         prev.map((c) => (c.id === id ? { ...c, is_completed: !isCompleted } : c))
       );
     }
   };
 
-  const activeMissionDayId = activeDay?.id || null;
+  const handleRadiationUpdated = ({ stormActive: active, speResult }) => {
+    setStormActive(Boolean(active));
+    if (speResult !== undefined) {
+      setLastSpeResult(speResult);
+    }
+    setRadiationRefreshKey((k) => k + 1);
+  };
 
-  // Render Login Screen if not authenticated
   if (!isAuthenticated) {
     return <Login onLoginSuccess={handleLoginSuccess} />;
   }
 
+  const activeMissionDayId = activeDay ? activeDay.id : DEFAULT_MISSION_DAY_ID;
+
   return (
-    <div className="min-h-screen bg-[#060b18] text-slate-100 flex flex-col md:flex-row antialiased selection:bg-cyan-500 selection:text-black">
-      
-      {/* Mobile Top Header */}
-      <div className="md:hidden flex items-center justify-between p-4 bg-[#0a1226] border-b border-cyan-500/20">
-        <div className="flex items-center space-x-2">
-          <Satellite className="w-5 h-5 text-cyan-400" />
-          <span className="font-mono font-bold text-white tracking-wider">NovaGuard</span>
-        </div>
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col md:flex-row">
+      {/* Mobile Header */}
+      <div className="md:hidden h-11 bg-zinc-950 border-b border-zinc-800 px-4 flex items-center justify-between sticky top-0 z-50">
+        <span className="font-mono text-xs font-bold tracking-wider text-zinc-100 uppercase">
+          NovaGuard // NASA-STD-3001
+        </span>
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300"
+          className="p-1 rounded-[2px] bg-zinc-900 border border-zinc-800 text-zinc-300 cursor-pointer"
         >
-          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
         </button>
       </div>
 
-      {/* Desktop & Mobile Sidebar */}
+      {/* Left Navigation Rail */}
       <div className={`${mobileMenuOpen ? 'block' : 'hidden'} md:block z-40`}>
-        <Sidebar 
-          activeTab={activeTab} 
+        <Sidebar
+          activeTab={activeTab}
           onSelectTab={(tab) => {
             setActiveTab(tab);
             setMobileMenuOpen(false);
@@ -254,63 +263,72 @@ export default function App() {
         />
       </div>
 
-      {/* Main Content Viewport */}
-      <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full overflow-y-auto">
-        {loading ? (
-          <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
-            <div className="relative">
-              <div className="w-12 h-12 rounded-full border-2 border-cyan-500/20 border-t-cyan-400 animate-spin"></div>
-              <Satellite className="w-5 h-5 text-cyan-400 absolute inset-0 m-auto animate-pulse" />
+      {/* Right Shell: 44px Top Utility Bar + Scrollable Viewport + 28px Bottom Telemetry Footer */}
+      <div className="flex-1 flex flex-col min-w-0 min-h-screen">
+        <TopMissionBar
+          activeMission={activeMission}
+          activeDay={activeDay}
+          stormActive={stormActive}
+          onNavigate={(tab) => setActiveTab(tab)}
+          onRadiationUpdated={handleRadiationUpdated}
+          onRefresh={loadData}
+        />
+
+        <main className="flex-1 bg-zinc-950 overflow-y-auto">
+          {loading ? (
+            <div className="flex items-center justify-center min-h-[60vh] font-mono text-xs text-zinc-400 tracking-wider uppercase">
+              SYNCING MISSION TELEMETRY...
             </div>
-            <p className="text-xs font-mono text-cyan-400 tracking-widest uppercase">
-              Streaming Telemetry for {currentUser?.name || 'Astronaut'}...
-            </p>
-          </div>
-        ) : (
-          <>
-            {activeTab === 'dashboard' && (
-              <Dashboard
-                missions={missions}
-                activeMission={activeMission}
-                activeDay={activeDay}
-                vitalsSummary={vitalsSummary}
-                healthRecords={healthRecords}
-                checklists={checklists}
-                onToggleChecklist={handleToggleChecklist}
-                assessments={assessments}
-                onNavigate={(tab) => setActiveTab(tab)}
-                onRefresh={loadData}
-              />
-            )}
+          ) : (
+            <>
+              {activeTab === 'dashboard' && (
+                <Dashboard
+                  missions={missions}
+                  activeMission={activeMission}
+                  activeDay={activeDay}
+                  vitalsSummary={vitalsSummary}
+                  healthRecords={healthRecords}
+                  checklists={checklists}
+                  onToggleChecklist={handleToggleChecklist}
+                  assessments={assessments}
+                  onNavigate={(tab) => setActiveTab(tab)}
+                  onRefresh={loadData}
+                  radiationRefreshKey={radiationRefreshKey}
+                  lastSpeResult={lastSpeResult}
+                  onStormStateChange={(active) => setStormActive(Boolean(active))}
+                />
+              )}
 
-            {activeTab === 'scanner' && (
-              <HumanBodyVitals
-                missionDayId={activeMissionDayId}
-                vitalsSummary={vitalsSummary}
-                healthRecords={healthRecords}
-                onRefresh={handleRecordCreated}
-              />
-            )}
+              {activeTab === 'scanner' && (
+                <HumanBodyVitals
+                  missionDayId={activeMissionDayId}
+                  vitalsSummary={vitalsSummary}
+                  healthRecords={healthRecords}
+                  onRefresh={handleRecordCreated}
+                />
+              )}
 
-            {activeTab === 'ai' && (
-              <AIAssessment
-                missionDayId={activeMissionDayId}
-                assessments={assessments}
-                onRefresh={loadData}
-              />
-            )}
+              {activeTab === 'ai' && (
+                <AIAssessment
+                  missionDayId={activeMissionDayId}
+                  assessments={assessments}
+                  onRefresh={loadData}
+                />
+              )}
 
-            {activeTab === 'playbooks' && (
-              <EmergencyPlaybooks
-                missionDayId={activeMissionDayId}
-                onNavigate={(tab) => setActiveTab(tab)}
-                onRefresh={loadData}
-              />
-            )}
-          </>
-        )}
-      </main>
+              {activeTab === 'playbooks' && (
+                <EmergencyPlaybooks
+                  missionDayId={activeMissionDayId}
+                  onNavigate={(tab) => setActiveTab(tab)}
+                  onRefresh={loadData}
+                />
+              )}
+            </>
+          )}
+        </main>
 
+        <BottomStatusBar stormActive={stormActive} />
+      </div>
     </div>
   );
 }

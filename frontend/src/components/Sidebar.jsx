@@ -1,15 +1,10 @@
 import React from 'react';
-import { 
-  LayoutDashboard, 
-  Activity, 
-  Cpu, 
-  Satellite, 
-  ShieldCheck, 
-  Radio, 
-  User, 
+import {
+  LayoutDashboard,
+  Activity,
+  Cpu,
+  BriefcaseMedical,
   LogOut,
-  Bell,
-  BriefcaseMedical
 } from 'lucide-react';
 
 export default function Sidebar({ activeTab, onSelectTab, currentUser, onLogout }) {
@@ -20,31 +15,37 @@ export default function Sidebar({ activeTab, onSelectTab, currentUser, onLogout 
     { id: 'playbooks', label: 'Emergency Playbooks', icon: BriefcaseMedical },
   ];
 
-  const initials = currentUser?.name
-    ? currentUser.name.split(' ').map(n => n[0]).join('').slice(0, 3).toUpperCase()
-    : 'AST';
+  const displayName = currentUser?.name || 'Dr. Elena Rostova';
+  const displayRole = currentUser?.role || 'Flight Surgeon';
+  const displayCallSign = currentUser?.callSign || 'SURG';
+
+  const initials = displayName
+    .replace(/^(Dr\.|Cmdr\.|Lt\.)\s+/i, '')
+    .split(' ')
+    .map((n) => n[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
-    <aside className="w-64 bg-[#0a1226]/95 border-r border-cyan-500/20 flex flex-col justify-between p-4 shrink-0 h-screen sticky top-0">
-      
-      {/* Brand Logo & Mission Title */}
+    <aside className="w-56 bg-zinc-950 border-r border-zinc-800 flex flex-col justify-between shrink-0 h-screen sticky top-0 select-none">
+      {/* Top Wordmark & Navigation */}
       <div>
-        <div className="flex items-center space-x-3 px-2 py-3 border-b border-cyan-500/20">
-          <div className="p-2 rounded-xl bg-gradient-to-tr from-cyan-600 to-blue-600 shadow-md shadow-cyan-500/20 text-white">
-            <Satellite className="w-6 h-6 animate-pulse" />
-          </div>
-          <div>
-            <span className="text-base font-extrabold tracking-wider text-white font-mono flex items-center space-x-1.5">
-              <span>NovaGuard</span>
-            </span>
-            <span className="text-[10px] text-cyan-400 font-mono tracking-widest block uppercase">
-              NASA Mission Control
-            </span>
+        <div className="h-11 px-4 border-b border-zinc-800 flex items-center">
+          <div className="font-mono text-xs tracking-wider uppercase flex items-center space-x-1.5 truncate">
+            <span className="font-bold text-zinc-100">NovaGuard</span>
+            <span className="text-zinc-600">//</span>
+            <span className="text-zinc-400 text-[11px]">NASA-STD-3001</span>
           </div>
         </div>
 
-        {/* Navigation Links */}
-        <nav className="mt-6 space-y-1.5">
+        <div className="px-4 pt-4 pb-2">
+          <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">
+            Console Modules
+          </span>
+        </div>
+
+        <nav className="divide-y divide-zinc-800/50 border-t border-b border-zinc-800/60">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -52,64 +53,54 @@ export default function Sidebar({ activeTab, onSelectTab, currentUser, onLogout 
               <button
                 key={item.id}
                 onClick={() => onSelectTab(item.id)}
-                className={`w-full flex items-center space-x-3 px-3.5 py-3 rounded-xl text-xs font-semibold tracking-wide transition-all cursor-pointer ${
+                className={`w-full flex items-center space-x-2.5 px-4 py-2.5 text-xs font-medium transition-colors cursor-pointer text-left border-l-2 ${
                   isActive
-                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 shadow-md shadow-cyan-950'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
+                    ? 'border-zinc-100 bg-zinc-900 text-zinc-100'
+                    : 'border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${isActive ? 'text-cyan-400' : 'text-slate-500'}`} />
-                <span>{item.label}</span>
+                <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-zinc-100' : 'text-zinc-500'}`} />
+                <span className="truncate">{item.label}</span>
               </button>
             );
           })}
         </nav>
       </div>
 
-      {/* Footer Profile & Status */}
-      <div className="space-y-4 pt-4 border-t border-cyan-500/15">
-        
-        {/* Network & Ground Station Status */}
-        <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800 text-[11px] font-mono space-y-1.5">
-          <div className="flex items-center justify-between text-slate-400">
-            <span>NETWORK</span>
-            <span className="text-emerald-400 flex items-center space-x-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-              <span>ONLINE</span>
-            </span>
-          </div>
-          <div className="text-[10px] text-slate-500 truncate">
-            Ground: Houston (JSC-MCC)
-          </div>
+      {/* Bottom Docked Crew & Network Block */}
+      <div className="border-t border-zinc-800 bg-zinc-950">
+        <div className="px-4 py-2 border-b border-zinc-800/80 flex items-center justify-between text-[11px] font-mono">
+          <span className="text-zinc-500 uppercase tracking-wider">NETWORK</span>
+          <span className="text-zinc-400 flex items-center space-x-1.5">
+            <span className="w-1.5 h-1.5 bg-emerald-500/70 inline-block"></span>
+            <span>JSC-MCC ONLINE</span>
+          </span>
         </div>
 
-        {/* Astronaut Operator Card */}
-        <div className="flex items-center justify-between p-2 rounded-xl bg-slate-900/60 border border-slate-800/80">
-          <div className="flex items-center space-x-3 truncate">
-            <div className="w-9 h-9 rounded-full bg-cyan-950 border border-cyan-400/50 flex items-center justify-center text-cyan-300 font-bold text-xs font-mono shrink-0">
-              {initials}
+        <div className="p-3 flex items-center justify-between">
+          <div className="flex items-center space-x-2.5 min-w-0">
+            <div className="w-7 h-7 rounded-[2px] bg-zinc-900 border border-zinc-700 flex items-center justify-center text-zinc-200 font-mono text-[11px] font-semibold shrink-0">
+              {initials || 'ER'}
             </div>
-            <div className="truncate">
-              <span className="block text-xs font-bold text-slate-200 truncate">
-                {currentUser?.name || 'Cmdr. Alex Carter'}
+            <div className="min-w-0">
+              <span className="block text-xs font-medium text-zinc-100 truncate">
+                {displayName}
               </span>
-              <span className="block text-[10px] text-cyan-400 font-mono truncate">
-                {currentUser?.role || 'Commander'} • {currentUser?.callSign || 'ORION'}
+              <span className="block text-[10px] font-mono text-zinc-500 truncate">
+                {displayRole} // {displayCallSign}
               </span>
             </div>
           </div>
 
           <button
             onClick={onLogout}
-            title="Log Out & Lock Gateway"
-            className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-950/30 transition-colors ml-1 shrink-0 cursor-pointer"
+            title="Disconnect Session"
+            className="p-1.5 rounded-[2px] border border-transparent text-zinc-500 hover:text-zinc-200 hover:border-zinc-700 hover:bg-zinc-900 transition-colors shrink-0 cursor-pointer"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-3.5 h-3.5" />
           </button>
         </div>
-
       </div>
-
     </aside>
   );
 }

@@ -1,22 +1,23 @@
 import React, { useState } from 'react';
-import { X, AlertTriangle, CheckCircle, Plus } from 'lucide-react';
+import { X } from 'lucide-react';
 import { createSymptomLog } from '../services/api';
 
 const SYMPTOM_OPTIONS = [
   'Space Adaptation Motion Sickness',
-  'Headache (Cephalic Fluid Shift)',
-  'Nausea / Vestibular Disorientation',
-  'Muscle Soreness / Fatigue',
-  'Visual Disturbance (SANS)',
-  'Insomnia / Sleep Disruption',
-  'Dizziness / Orthostatic Intolerance',
-  'Back Pain (Spinal Elongation)',
+  'Microgravity Headache / Fluid Shift',
+  'Visual Impairment / Intracranial Pressure (VIIP)',
+  'Post-EVA Musculoskeletal Fatigue',
+  'Insomnia / Circadian Disruption',
+  'Nasal Congestion / Cabin Dust Irritation',
+  'Orthostatic Intolerance / Dizziness',
+  'Dehydration / Electrolyte Deficit',
 ];
 
 export default function LogSymptomModal({ isOpen, onClose, missionDayId, onSymptomCreated }) {
   const [symptomType, setSymptomType] = useState(SYMPTOM_OPTIONS[0]);
   const [severity, setSeverity] = useState(3);
   const [symptomNotes, setSymptomNotes] = useState('');
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -25,7 +26,7 @@ export default function LogSymptomModal({ isOpen, onClose, missionDayId, onSympt
   const handleSubmitSymptom = async (e) => {
     e.preventDefault();
     if (!missionDayId) {
-      setError("No active flight day found for your astronaut profile. Please refresh to initialize your flight day.");
+      setError('No active flight day found. Refresh to initialize.');
       return;
     }
     setLoading(true);
@@ -50,55 +51,62 @@ export default function LogSymptomModal({ isOpen, onClose, missionDayId, onSympt
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
-      <div className="hud-card-active rounded-2xl w-full max-w-lg p-6 bg-[#0a1226] border border-amber-500/40 text-slate-100 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
-        
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+      <div className="w-full max-w-lg bg-zinc-950 border border-zinc-800 text-zinc-100">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-amber-500/20 pb-4">
-          <div className="flex items-center space-x-2">
-            <div className="p-2 bg-amber-950/60 border border-amber-500/40 rounded-lg text-amber-400">
-              <AlertTriangle className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold tracking-wide text-amber-300">Report Spaceflight Symptom</h3>
-              <p className="text-xs text-slate-400">NASA-STD-3001 SAMS & Physiological Log</p>
-            </div>
+        <div className="px-4 py-3 bg-zinc-900/70 border-b border-zinc-800 flex items-center justify-between">
+          <div>
+            <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-100">
+              REPORT SPACEFLIGHT SYMPTOM // SAMS LOG
+            </h3>
+            <p className="text-[11px] font-mono text-zinc-500 mt-0.5">
+              NASA-STD-3001 PHYSIOLOGICAL REPORT
+            </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1 rounded-[2px] border border-transparent text-zinc-500 hover:text-zinc-200 hover:border-zinc-700 cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {error && (
-          <div className="mt-4 p-3 bg-red-950/50 border border-red-500/50 rounded-xl text-red-300 text-xs flex items-center space-x-2">
-            <AlertTriangle className="w-4 h-4 shrink-0 text-red-400" />
-            <span>{typeof error === 'string' ? error : JSON.stringify(error)}</span>
+          <div className="px-4 py-2.5 bg-red-950/30 border-b border-red-500/40 text-red-400 text-xs font-mono">
+            ERROR: {typeof error === 'string' ? error : JSON.stringify(error)}
           </div>
         )}
 
-        {/* Symptom Form */}
-        <form onSubmit={handleSubmitSymptom} className="mt-5 space-y-4">
+        <form onSubmit={handleSubmitSymptom} className="p-4 space-y-4">
           <div>
-            <label className="block text-xs uppercase tracking-wider text-slate-400 mb-1">Reported Spaceflight Symptom</label>
+            <label className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 mb-1">
+              Reported Spaceflight Symptom
+            </label>
             <select
               value={symptomType}
               onChange={(e) => setSymptomType(e.target.value)}
-              className="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm text-amber-300 focus:outline-none focus:border-amber-400"
+              className="w-full bg-zinc-900/70 border border-zinc-800 rounded-[2px] px-3 py-2 text-xs font-mono text-zinc-100 focus:outline-none focus:border-zinc-500"
             >
               {SYMPTOM_OPTIONS.map((s) => (
-                <option key={s} value={s}>{s}</option>
+                <option key={s} value={s}>
+                  {s}
+                </option>
               ))}
             </select>
           </div>
 
           <div>
             <div className="flex justify-between items-center mb-1">
-              <label className="text-xs uppercase tracking-wider text-slate-400">Severity Assessment (1 - 5)</label>
-              <span className="text-xs font-bold font-mono text-amber-400 bg-amber-950/60 border border-amber-500/30 px-2 py-0.5 rounded">
-                Level {severity} / 5
+              <label className="text-[10px] font-mono uppercase tracking-wider text-zinc-500">
+                Severity Assessment (1–5)
+              </label>
+              <span
+                className={`text-xs font-mono font-semibold tabular-nums ${
+                  Number(severity) >= 4 ? 'text-red-500' : 'text-amber-500'
+                }`}
+              >
+                LEVEL {severity} / 5
               </span>
             </div>
             <input
@@ -107,44 +115,46 @@ export default function LogSymptomModal({ isOpen, onClose, missionDayId, onSympt
               max="5"
               value={severity}
               onChange={(e) => setSeverity(e.target.value)}
-              className="w-full accent-amber-400 h-2 bg-slate-800 rounded-lg cursor-pointer"
+              className="w-full accent-amber-500 h-1 bg-zinc-800 cursor-pointer"
             />
-            <div className="flex justify-between text-[10px] text-slate-500 mt-1 font-mono">
-              <span>1 - Mild</span>
-              <span>3 - Moderate</span>
-              <span>5 - Severe (EVA Hold / Kit Access)</span>
+            <div className="flex justify-between text-[10px] font-mono text-zinc-500 mt-1">
+              <span>1 - MILD</span>
+              <span>3 - MODERATE</span>
+              <span>5 - SEVERE (EVA HOLD)</span>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs uppercase tracking-wider text-slate-400 mb-1">Symptom Details / Observations</label>
+            <label className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 mb-1">
+              Symptom Details / Observations
+            </label>
             <textarea
               rows={3}
               placeholder="Describe trigger, duration, microgravity adaptation, or vestibular disorientation..."
               value={symptomNotes}
               onChange={(e) => setSymptomNotes(e.target.value)}
-              className="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-400"
+              className="w-full bg-zinc-900/70 border border-zinc-800 rounded-[2px] px-3 py-2 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-zinc-500"
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full mt-4 py-2.5 px-4 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-medium text-xs rounded-xl shadow-lg shadow-amber-500/20 transition-all flex items-center justify-center space-x-2 disabled:opacity-50 cursor-pointer"
-          >
-            {loading ? (
-              <span>Registering Symptom...</span>
-            ) : (
-              <>
-                <AlertTriangle className="w-4 h-4" />
-                <span>Submit Symptom Log to Flight Surgeon</span>
-              </>
-            )}
-          </button>
+          <div className="pt-2 border-t border-zinc-800 flex justify-end space-x-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-3 py-2 rounded-[2px] border border-zinc-800 bg-zinc-950 hover:border-zinc-600 text-xs font-mono text-zinc-400 uppercase cursor-pointer"
+            >
+              CANCEL
+            </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="px-4 py-2 rounded-[2px] border border-amber-500/60 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-mono font-semibold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50"
+            >
+              {loading ? 'REGISTERING...' : 'SUBMIT SYMPTOM LOG'}
+            </button>
+          </div>
         </form>
-
       </div>
     </div>
   );
 }
-

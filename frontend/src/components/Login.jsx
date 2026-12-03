@@ -1,20 +1,15 @@
 import React, { useState } from 'react';
-import { 
-  Satellite, 
-  ShieldCheck, 
-  Lock, 
-  User, 
-  Compass, 
-  ArrowRight, 
-  Radio, 
-  CheckCircle2, 
-  AlertCircle,
-  Users,
-  Sparkles
-} from 'lucide-react';
 import { loginAstronaut } from '../services/api';
 
 const CREW_PROFILES = [
+  {
+    name: 'Dr. Elena Rostova',
+    callSign: 'SURG',
+    role: 'Flight Surgeon',
+    missionName: 'Artemis III - Lunar Base',
+    email: 'rostova@novaguard.nasa.gov',
+    userId: 'a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d',
+  },
   {
     name: 'Cmdr. Alex Carter',
     callSign: 'ORION-LEAD',
@@ -22,14 +17,6 @@ const CREW_PROFILES = [
     missionName: 'Artemis III - Lunar Base',
     email: 'carter@novaguard.nasa.gov',
     userId: '123e4567-e89b-12d3-a456-426614174000',
-  },
-  {
-    name: 'Dr. Elena Rostova',
-    callSign: 'SURGEON-1',
-    role: 'Flight Surgeon',
-    missionName: 'Artemis III - Lunar Base',
-    email: 'rostova@novaguard.nasa.gov',
-    userId: 'a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d',
   },
   {
     name: 'Lt. Marcus Vance',
@@ -65,11 +52,10 @@ export default function Login({ onLoginSuccess }) {
       setEmail(p.email);
       setUserId(p.userId);
     } else {
-      // Custom astronaut entry
       setAstronautName('');
       setCallSign('');
       setRole('Mission Specialist');
-      setMissionName('Artemis Exploration Mission');
+      setMissionName('Artemis III - Lunar Base');
       setEmail('');
       setUserId('');
     }
@@ -81,15 +67,16 @@ export default function Login({ onLoginSuccess }) {
     setError(null);
 
     try {
-      const finalName = astronautName.trim() || 'Astronaut';
-      const finalCallSign = callSign.trim() || 'ASTRO';
-      const finalEmail = email.trim() || `${finalCallSign.toLowerCase().replace(/[^a-z0-9]/g, '')}@novaguard.nasa.gov`;
+      const finalName = astronautName.trim() || 'Dr. Elena Rostova';
+      const finalCallSign = callSign.trim() || 'SURG';
+      const finalEmail =
+        email.trim() || `${finalCallSign.toLowerCase().replace(/[^a-z0-9]/g, '')}@novaguard.nasa.gov`;
 
       const result = await loginAstronaut({
         name: finalName,
         callSign: finalCallSign,
         role,
-        missionName: missionName.trim() || 'Deep Space Habitat',
+        missionName: missionName.trim() || 'Artemis III - Lunar Base',
         email: finalEmail,
         userId: userId || undefined,
       });
@@ -106,210 +93,155 @@ export default function Login({ onLoginSuccess }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#060b18] text-slate-100 flex flex-col justify-center items-center p-4 relative overflow-hidden select-none">
-      
-      {/* Background Cybernetic Glow & Radar Grid */}
-      <div className="absolute inset-0 bg-[radial-gradient(#1e3a8a_1px,transparent_1px)] [background-size:24px_24px] opacity-25 pointer-events-none"></div>
-      <div className="absolute -top-40 -left-40 w-96 h-96 bg-cyan-600/15 rounded-full blur-[100px] pointer-events-none"></div>
-      <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-blue-600/15 rounded-full blur-[100px] pointer-events-none"></div>
-
-      {/* Main Terminal Card */}
-      <div className="hud-card-active rounded-3xl w-full max-w-lg p-8 sm:p-10 border border-cyan-500/30 relative z-10 shadow-2xl backdrop-blur-xl animate-in fade-in zoom-in-95 duration-300">
-        
-        {/* Terminal Header */}
-        <div className="flex flex-col items-center text-center">
-          <div className="relative">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyan-600 to-blue-700 p-0.5 shadow-lg shadow-cyan-500/30">
-              <div className="w-full h-full bg-[#0a1226] rounded-2xl flex items-center justify-center text-cyan-400">
-                <Satellite className="w-8 h-8 animate-pulse" />
-              </div>
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col justify-center items-center p-4 select-none">
+      <div className="w-full max-w-lg border border-zinc-800 bg-zinc-950">
+        {/* Console Header */}
+        <div className="px-6 py-4 bg-zinc-900/70 border-b border-zinc-800 flex items-center justify-between">
+          <div>
+            <div className="font-mono text-xs font-bold tracking-wider uppercase text-zinc-100">
+              NovaGuard // NASA-STD-3001
             </div>
-            <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 absolute -top-1 -right-1 animate-ping"></div>
+            <div className="font-mono text-[11px] text-zinc-500 mt-0.5">
+              FLIGHT SURGEON AUTHENTICATION TERMINAL
+            </div>
           </div>
-
-          <div className="mt-4">
-            <span className="text-[10px] font-mono tracking-widest text-cyan-400 uppercase bg-cyan-950/60 border border-cyan-500/30 px-3 py-0.5 rounded-full">
-              Mission Control Gateway
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mt-2 font-mono">
-              NovaGuard Telemetry
-            </h1>
-            <p className="text-xs text-slate-400 mt-1">
-              Astronaut Authentication & Biometric Terminal
-            </p>
-          </div>
+          <span className="flex items-center space-x-1.5 font-mono text-[11px] text-zinc-400">
+            <span className="w-1.5 h-1.5 bg-emerald-500/70 inline-block"></span>
+            <span>JSC-MCC</span>
+          </span>
         </div>
 
-        {/* Crew Member Quick Switcher Tabs */}
-        <div className="mt-6">
-          <label className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2 flex items-center space-x-1.5">
-            <Users className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Select Active Crew Member</span>
-          </label>
-          <div className="grid grid-cols-3 gap-2">
+        {/* Crew Switcher */}
+        <div className="p-6 border-b border-zinc-800 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
+              Active Crew Roster
+            </span>
+            <button
+              type="button"
+              onClick={() => handleProfileSelect(-1)}
+              className={`text-[11px] font-mono uppercase cursor-pointer ${
+                selectedProfileIndex === -1 ? 'text-zinc-100 underline' : 'text-zinc-500 hover:text-zinc-300'
+              }`}
+            >
+              + Custom ID
+            </button>
+          </div>
+
+          <div className="grid grid-cols-3 divide-x divide-zinc-800 border border-zinc-800">
             {CREW_PROFILES.map((p, idx) => (
               <button
                 key={p.callSign}
                 type="button"
                 onClick={() => handleProfileSelect(idx)}
-                className={`py-2 px-2 rounded-xl text-center border transition-all cursor-pointer ${
+                className={`py-2.5 px-2 text-center transition-colors cursor-pointer ${
                   selectedProfileIndex === idx
-                    ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-300 shadow-sm'
-                    : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200'
+                    ? 'bg-zinc-900 text-zinc-100'
+                    : 'bg-zinc-950 text-zinc-500 hover:text-zinc-300'
                 }`}
               >
-                <div className="text-xs font-bold truncate">{p.name.split(' ')[1]}</div>
-                <div className="text-[9px] font-mono text-cyan-400/80 truncate">{p.callSign}</div>
+                <div className="text-xs font-medium truncate">{p.name.split(' ').slice(-1)[0]}</div>
+                <div className="text-[10px] font-mono text-zinc-400 truncate mt-0.5">{p.callSign}</div>
               </button>
             ))}
-          </div>
-
-          <div className="text-right mt-1.5">
-            <button
-              type="button"
-              onClick={() => handleProfileSelect(-1)}
-              className={`text-[10px] font-mono underline cursor-pointer ${
-                selectedProfileIndex === -1 ? 'text-cyan-300 font-bold' : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              + Or enter custom astronaut ID
-            </button>
           </div>
         </div>
 
         {error && (
-          <div className="mt-4 p-3 bg-red-950/60 border border-red-500/40 rounded-xl text-red-300 text-xs flex items-center space-x-2">
-            <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
-            <span>{error}</span>
+          <div className="px-6 py-2.5 bg-red-950/30 border-b border-red-500/40 text-red-400 text-xs font-mono">
+            ERROR: {error}
           </div>
         )}
 
-        {/* Login Form */}
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-          
-          {/* Astronaut Full Name */}
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
-            <label className="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-1">
-              Astronaut Name / Identity
+            <label className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 mb-1">
+              Crew Member Identity
             </label>
-            <div className="relative">
+            <input
+              type="text"
+              required
+              value={astronautName}
+              onChange={(e) => setAstronautName(e.target.value)}
+              placeholder="e.g. Dr. Elena Rostova"
+              className="w-full bg-zinc-900/70 border border-zinc-800 rounded-[2px] px-3 py-2 text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-500"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 mb-1">
+                Call Sign
+              </label>
               <input
                 type="text"
                 required
-                value={astronautName}
-                onChange={(e) => setAstronautName(e.target.value)}
-                placeholder="e.g. Cmdr. Alex Carter"
-                className="w-full bg-slate-900/90 border border-slate-700/80 focus:border-cyan-400 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none font-sans"
+                value={callSign}
+                onChange={(e) => setCallSign(e.target.value)}
+                placeholder="SURG"
+                className="w-full bg-zinc-900/70 border border-zinc-800 rounded-[2px] px-3 py-2 text-xs font-mono text-zinc-100 focus:outline-none focus:border-zinc-500"
               />
-              <User className="w-4 h-4 text-cyan-400 absolute left-3.5 top-3" />
-            </div>
-          </div>
-
-          {/* Call Sign & Operational Role */}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-1">
-                Call Sign
-              </label>
-              <div className="relative">
-                <input
-                  type="text"
-                  required
-                  value={callSign}
-                  onChange={(e) => setCallSign(e.target.value)}
-                  placeholder="e.g. ORION-LEAD"
-                  className="w-full bg-slate-900/90 border border-slate-700/80 focus:border-cyan-400 rounded-xl pl-9 pr-3 py-2.5 text-sm text-cyan-300 font-mono focus:outline-none"
-                />
-                <Radio className="w-3.5 h-3.5 text-cyan-400 absolute left-3 top-3.5" />
-              </div>
             </div>
 
             <div>
-              <label className="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-1">
+              <label className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 mb-1">
                 Mission Role
               </label>
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                className="w-full bg-slate-900/90 border border-slate-700/80 focus:border-cyan-400 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none"
+                className="w-full bg-zinc-900/70 border border-zinc-800 rounded-[2px] px-3 py-2 text-xs font-mono text-zinc-200 focus:outline-none focus:border-zinc-500"
               >
-                <option value="Commander">Commander / Pilot</option>
-                <option value="Flight Surgeon">Flight Surgeon / Medical</option>
+                <option value="Flight Surgeon">Flight Surgeon</option>
+                <option value="Commander">Commander</option>
                 <option value="Mission Specialist">Mission Specialist</option>
-                <option value="EVA Lead">EVA Specialist</option>
+                <option value="EVA Specialist">EVA Specialist</option>
               </select>
             </div>
           </div>
 
-          {/* Mission Deployment Selection */}
           <div>
-            <label className="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-1">
+            <label className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 mb-1">
               Assigned Mission Expedition
             </label>
-            <div className="relative">
-              <input
-                type="text"
-                required
-                value={missionName}
-                onChange={(e) => setMissionName(e.target.value)}
-                placeholder="e.g. Artemis III - Lunar Base"
-                className="w-full bg-slate-900/90 border border-slate-700/80 focus:border-cyan-400 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-200 focus:outline-none"
-              />
-              <Compass className="w-4 h-4 text-cyan-400 absolute left-3.5 top-3" />
-            </div>
+            <input
+              type="text"
+              required
+              value={missionName}
+              onChange={(e) => setMissionName(e.target.value)}
+              placeholder="Artemis III - Lunar Base"
+              className="w-full bg-zinc-900/70 border border-zinc-800 rounded-[2px] px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-zinc-500"
+            />
           </div>
 
-          {/* Security Passcode */}
           <div>
-            <label className="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-1">
+            <label className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 mb-1">
               Flight Security Passcode
             </label>
-            <div className="relative">
-              <input
-                type="password"
-                required
-                value={passcode}
-                onChange={(e) => setPasscode(e.target.value)}
-                className="w-full bg-slate-900/90 border border-slate-700/80 focus:border-cyan-400 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none font-mono"
-              />
-              <Lock className="w-4 h-4 text-cyan-400 absolute left-3.5 top-3" />
-            </div>
+            <input
+              type="password"
+              required
+              value={passcode}
+              onChange={(e) => setPasscode(e.target.value)}
+              className="w-full bg-zinc-900/70 border border-zinc-800 rounded-[2px] px-3 py-2 text-xs font-mono text-zinc-100 focus:outline-none focus:border-zinc-500"
+            />
           </div>
 
-          {/* Submit Action */}
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-6 py-3 px-4 bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-semibold text-xs tracking-wider uppercase rounded-xl shadow-lg shadow-cyan-500/25 transition-all flex items-center justify-center space-x-2 disabled:opacity-50 cursor-pointer hover:scale-[1.02]"
+            className="w-full py-2.5 px-4 rounded-[2px] border border-zinc-600 bg-zinc-100 hover:bg-white text-zinc-950 font-mono font-semibold text-xs uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
           >
-            {loading ? (
-              <span>Authenticating Biometrics...</span>
-            ) : (
-              <>
-                <ShieldCheck className="w-4 h-4 text-cyan-200" />
-                <span>Enter Mission Control ({callSign || 'ASTRO'})</span>
-                <ArrowRight className="w-4 h-4 text-cyan-200" />
-              </>
-            )}
+            {loading ? 'AUTHENTICATING...' : `ENTER MISSION CONTROL (${callSign || 'SURG'})`}
           </button>
         </form>
 
-        {/* Footer Security Badges */}
-        <div className="mt-8 pt-5 border-t border-cyan-500/15 flex items-center justify-between text-[10px] text-slate-500 font-mono">
-          <span className="flex items-center space-x-1">
-            <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-            <span>Supabase RLS Protected</span>
-          </span>
-          <span>NASA-STD-3001 Verified</span>
+        <div className="px-6 py-2.5 bg-zinc-900/40 border-t border-zinc-800 flex items-center justify-between text-[10px] font-mono text-zinc-500">
+          <span>SUPABASE RLS PROTECTED</span>
+          <span>NASA-STD-3001 VERIFIED</span>
         </div>
-
       </div>
-
-      {/* Bottom Sub-text */}
-      <p className="text-[11px] text-slate-500 font-mono mt-6 relative z-10">
-        NovaGuard Aerospace Systems • Encrypted Ground-to-Orbit Link
-      </p>
-
     </div>
   );
 }

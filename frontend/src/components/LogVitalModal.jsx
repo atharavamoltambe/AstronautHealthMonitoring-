@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Activity, AlertTriangle, Plus, Lock } from 'lucide-react';
+import { X } from 'lucide-react';
 import { createHealthRecord } from '../services/api';
 
 const METRIC_UNITS = {
@@ -29,22 +29,21 @@ const METRIC_LABELS = {
   exercise_duration: 'Countermeasure Exercise',
 };
 
-export default function LogVitalModal({ 
-  isOpen, 
-  onClose, 
-  missionDayId, 
-  onRecordCreated, 
-  initialMetricType = 'heart_rate' 
+export default function LogVitalModal({
+  isOpen,
+  onClose,
+  missionDayId,
+  onRecordCreated,
+  initialMetricType = 'heart_rate',
 }) {
   const metricType = initialMetricType || 'heart_rate';
   const [value, setValue] = useState(METRIC_DEFAULTS[metricType] || '70');
   const [source, setSource] = useState('manual');
   const [notes, setNotes] = useState('');
-  
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Sync default value when metricType changes
   useEffect(() => {
     if (metricType) {
       setValue(METRIC_DEFAULTS[metricType] || '70');
@@ -57,7 +56,7 @@ export default function LogVitalModal({
   const handleSubmitVital = async (e) => {
     e.preventDefault();
     if (!missionDayId) {
-      setError("No active flight day found for your astronaut profile. Please refresh to initialize your flight day.");
+      setError('No active flight day found for your astronaut profile. Refresh to initialize.');
       return;
     }
     setLoading(true);
@@ -84,61 +83,53 @@ export default function LogVitalModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
-      <div className="hud-card-active rounded-2xl w-full max-w-lg p-6 bg-[#0a1226] border border-cyan-500/30 text-slate-100 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
-        
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+      <div className="w-full max-w-lg bg-zinc-950 border border-zinc-800 text-zinc-100">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-cyan-500/20 pb-4">
-          <div className="flex items-center space-x-2">
-            <div className="p-2 bg-cyan-950/60 border border-cyan-500/40 rounded-lg text-cyan-400">
-              <Activity className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold tracking-wide text-cyan-300">Space Telemetry Logger</h3>
-              <p className="text-xs text-slate-400">NASA-STD-3001 Anatomical Node Update</p>
-            </div>
+        <div className="px-4 py-3 bg-zinc-900/70 border-b border-zinc-800 flex items-center justify-between">
+          <div>
+            <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-100">
+              SPACE TELEMETRY LOGGER // NASA-STD-3001
+            </h3>
+            <p className="text-[11px] font-mono text-zinc-500 mt-0.5">
+              ANATOMICAL NODE UPDATE
+            </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1 rounded-[2px] border border-transparent text-zinc-500 hover:text-zinc-200 hover:border-zinc-700 cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {error && (
-          <div className="mt-4 p-3 bg-red-950/50 border border-red-500/50 rounded-xl text-red-300 text-xs flex items-center space-x-2">
-            <AlertTriangle className="w-4 h-4 shrink-0 text-red-400" />
-            <span>{typeof error === 'string' ? error : JSON.stringify(error)}</span>
+          <div className="px-4 py-2.5 bg-red-950/30 border-b border-red-500/40 text-red-400 text-xs font-mono">
+            ERROR: {typeof error === 'string' ? error : JSON.stringify(error)}
           </div>
         )}
 
-        {/* Vital Sign Form */}
-        <form onSubmit={handleSubmitVital} className="mt-5 space-y-4">
-          
-          {/* Target Metric Banner (Locked to Anatomical Organ Selection) */}
-          <div className="p-3.5 rounded-xl bg-cyan-950/50 border border-cyan-500/30 flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="p-1.5 rounded-lg bg-cyan-900/40 border border-cyan-400/40 text-cyan-300">
-                <Lock className="w-4 h-4" />
-              </div>
-              <div>
-                <span className="text-[10px] uppercase font-mono tracking-wider text-slate-400 block">
-                  Target Anatomical Metric (Selected on Body)
-                </span>
-                <span className="text-sm font-bold text-cyan-300 font-mono">
-                  {METRIC_LABELS[metricType] || metricType}
-                </span>
-              </div>
+        <form onSubmit={handleSubmitVital} className="p-4 space-y-4">
+          <div className="p-3 bg-zinc-900/50 border border-zinc-800 flex items-center justify-between">
+            <div>
+              <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 block">
+                TARGET ANATOMICAL METRIC
+              </span>
+              <span className="text-xs font-mono font-semibold text-zinc-100 mt-0.5 block">
+                {METRIC_LABELS[metricType] || metricType}
+              </span>
             </div>
-            <span className="text-xs font-mono font-bold text-cyan-400 bg-cyan-950 border border-cyan-500/40 px-2.5 py-1 rounded-lg uppercase">
+            <span className="text-[11px] font-mono text-zinc-400 uppercase border border-zinc-800 px-2 py-0.5 rounded-[2px]">
               {METRIC_UNITS[metricType]}
             </span>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs uppercase tracking-wider text-slate-400 mb-1">Measured Value</label>
+              <label className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 mb-1">
+                Measured Value
+              </label>
               <div className="relative">
                 <input
                   type="number"
@@ -146,20 +137,22 @@ export default function LogVitalModal({
                   required
                   value={value}
                   onChange={(e) => setValue(e.target.value)}
-                  className="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-cyan-400"
+                  className="w-full bg-zinc-900/70 border border-zinc-800 rounded-[2px] px-3 py-2 text-sm text-zinc-100 font-mono tabular-nums focus:outline-none focus:border-zinc-500"
                 />
-                <span className="absolute right-3 top-2 text-xs text-cyan-400 font-mono">
+                <span className="absolute right-3 top-2.5 text-[11px] text-zinc-500 font-mono">
                   {METRIC_UNITS[metricType]}
                 </span>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs uppercase tracking-wider text-slate-400 mb-1">Sensor Source</label>
+              <label className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 mb-1">
+                Sensor Source
+              </label>
               <select
                 value={source}
                 onChange={(e) => setSource(e.target.value)}
-                className="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-400"
+                className="w-full bg-zinc-900/70 border border-zinc-800 rounded-[2px] px-3 py-2 text-xs font-mono text-zinc-200 focus:outline-none focus:border-zinc-500"
               >
                 <option value="manual">Manual Astronaut Entry</option>
                 <option value="device">Bio-harness / Sensor</option>
@@ -169,32 +162,35 @@ export default function LogVitalModal({
           </div>
 
           <div>
-            <label className="block text-xs uppercase tracking-wider text-slate-400 mb-1">Operational Notes</label>
+            <label className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 mb-1">
+              Operational Notes
+            </label>
             <input
               type="text"
               placeholder="e.g. Post-exercise, Pre-EVA, Cabin Air Nominal"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+              className="w-full bg-zinc-900/70 border border-zinc-800 rounded-[2px] px-3 py-2 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-zinc-500"
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full mt-4 py-2.5 px-4 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-medium text-xs rounded-xl shadow-lg shadow-cyan-500/20 transition-all flex items-center justify-center space-x-2 disabled:opacity-50 cursor-pointer"
-          >
-            {loading ? (
-              <span>Streaming Telemetry...</span>
-            ) : (
-              <>
-                <Plus className="w-4 h-4" />
-                <span>Save {METRIC_LABELS[metricType] || 'Telemetry'} Record</span>
-              </>
-            )}
-          </button>
+          <div className="pt-2 border-t border-zinc-800 flex justify-end space-x-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-3 py-2 rounded-[2px] border border-zinc-800 bg-zinc-950 hover:border-zinc-600 text-xs font-mono text-zinc-400 uppercase cursor-pointer"
+            >
+              CANCEL
+            </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="px-4 py-2 rounded-[2px] border border-zinc-600 bg-zinc-100 hover:bg-white text-zinc-950 font-mono font-semibold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50"
+            >
+              {loading ? 'STREAMING...' : `SAVE ${METRIC_LABELS[metricType]?.toUpperCase() || 'TELEMETRY'}`}
+            </button>
+          </div>
         </form>
-
       </div>
     </div>
   );
